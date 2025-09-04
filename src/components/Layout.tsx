@@ -14,7 +14,9 @@ import {
   BellIcon,
   ArrowRightOnRectangleIcon,
   Bars3Icon,
-  XMarkIcon
+  XMarkIcon,
+  ChevronDownIcon,
+  MagnifyingGlassIcon
 } from '@heroicons/react/24/outline';
 import { 
   HomeIcon as HomeIconSolid,
@@ -22,7 +24,8 @@ import {
   ClipboardDocumentListIcon as ClipboardDocumentListIconSolid,
   DocumentTextIcon as DocumentTextIconSolid,
   WalletIcon as WalletIconSolid,
-  UserIcon as UserIconSolid
+  UserIcon as UserIconSolid,
+  BellIcon as BellIconSolid
 } from '@heroicons/react/24/solid';
 import { useAppSelector, useAppDispatch } from '../hooks/redux';
 import { logout } from '../store/slices/authSlice';
@@ -38,11 +41,16 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const { user } = useAppSelector((state) => state.auth);
   const [darkMode, setDarkMode] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 1024);
+      if (window.innerWidth >= 1024) {
+        setSidebarOpen(false);
+      }
     };
     
     checkMobile();
@@ -57,6 +65,20 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     if (isDark) {
       document.documentElement.classList.add('dark');
     }
+  }, []);
+
+  // Close dropdowns when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Element;
+      if (!target.closest('[data-dropdown]')) {
+        setUserMenuOpen(false);
+        setNotificationsOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   const toggleDarkMode = () => {
@@ -81,108 +103,128 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       path: '/feed', 
       label: 'Feed', 
       icon: HomeIcon, 
-      iconSolid: HomeIconSolid 
+      iconSolid: HomeIconSolid,
+      public: true
     },
     { 
       path: '/my-requests', 
       label: 'My Requests', 
       icon: ClipboardDocumentListIcon, 
-      iconSolid: ClipboardDocumentListIconSolid 
+      iconSolid: ClipboardDocumentListIconSolid,
+      public: false
     },
     { 
       path: '/submissions', 
       label: 'Submissions', 
       icon: DocumentTextIcon, 
-      iconSolid: DocumentTextIconSolid 
+      iconSolid: DocumentTextIconSolid,
+      public: false
     },
     { 
       path: '/wallet', 
       label: 'Wallet', 
       icon: WalletIcon, 
-      iconSolid: WalletIconSolid 
-    },
-    { 
-      path: '/profile', 
-      label: 'Profile', 
-      icon: UserIcon, 
-      iconSolid: UserIconSolid 
+      iconSolid: WalletIconSolid,
+      public: false
     },
   ];
 
+  // Filter nav items based on authentication
+  const visibleNavItems = navItems.filter(item => item.public || user);
+
+  // Navbar items (frequently used actions)
+  const navbarItems = user ? [
+    {
+      path: '/post-request',
+      label: 'Post Request',
+      icon: PlusIconSolid,
+      primary: true
+    }
+  ] : [
+    {
+      path: '/auth',
+      label: 'Login',
+      icon: UserIcon,
+      primary: true
+    }
+  ];
+
+  // User menu items
+  const userMenuItems = [
+    {
+      path: '/profile',
+      label: 'Profile',
+      icon: UserIcon
+    }
+  ];
+
   if (user?.role === 'superAdmin' || user?.role === 'kycAdmin') {
-    navItems.push({
+    userMenuItems.push({
       path: '/admin',
-      label: 'Admin',
-      icon: Cog6ToothIcon,
-      iconSolid: Cog6ToothIcon
+      label: 'Admin Panel',
+      icon: Cog6ToothIcon
     });
   }
 
-  const NavLink: React.FC<{ item: typeof navItems[0]; mobile?: boolean }> = ({ item, mobile = false }) => {
-    const isActive = location.pathname === item.path;
-    const Icon = isActive ? item.iconSolid : item.icon;
-
-    return (
-      <Link
-        to={item.path}
-        onClick={() => mobile && setSidebarOpen(false)}
-        className={`
-          flex items-center px-4 py-3 rounded-lg transition-all duration-200 group
-          ${isActive 
-            ? 'bg-primary-600 text-white shadow-lg' 
-            : 'text-secondary-600 dark:text-secondary-300 hover:bg-secondary-100 dark:hover:bg-secondary-700'
-          }
-          ${mobile ? 'w-full' : ''}
-        `}
-      >
-        <Icon className={`h-5 w-5 ${mobile ? 'mr-3' : 'mr-4'}`} />
-        {(mobile || !isMobile) && (
-          <span className="font-medium">{item.label}</span>
-        )}
-      </Link>
-    );
-  };
-
-  const PostButton: React.FC<{ mobile?: boolean }> = ({ mobile = false }) => (
-    <Link
-      to="/post-request"
-      onClick={() => mobile && setSidebarOpen(false)}
-      className={`
-        flex items-center justify-center bg-primary-600 hover:bg-primary-700 
-        text-white rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl
-        ${mobile 
-          ? 'px-4 py-3 w-full' 
-          : isMobile 
-            ? 'p-3 fixed bottom-20 right-6 z-50 rounded-full' 
-            : 'px-4 py-3 w-full'
-        }
-      `}
-    >
-      <PlusIcon className={`h-5 w-5 ${mobile || !isMobile ? 'mr-3' : ''}`} />
-      {(mobile || !isMobile) && (
-        <span className="font-medium">Post Request</span>
-      )}
-    </Link>
-  );
-
   return (
-    <div className="min-h-screen bg-secondary-50 dark:bg-secondary-900 transition-colors duration-200">
-      {/* Mobile Header */}
-      {isMobile && (
-        <header className="bg-white dark:bg-secondary-800 border-b border-secondary-200 dark:border-secondary-700 px-4 py-3 flex items-center justify-between">
-          <button
-            onClick={() => setSidebarOpen(true)}
-            className="p-2 rounded-lg hover:bg-secondary-100 dark:hover:bg-secondary-700"
-          >
-            <Bars3Icon className="h-6 w-6 text-secondary-600 dark:text-secondary-300" />
-          </button>
-          
-          <h1 className="text-xl font-bold text-primary-600">RentScout</h1>
-          
+    <div className="h-screen flex flex-col bg-secondary-50 dark:bg-secondary-900 transition-colors duration-200 overflow-hidden">
+      {/* Top Navigation Bar - Fixed */}
+      <header className="flex-shrink-0 h-16 bg-white dark:bg-secondary-800 border-b border-secondary-200 dark:border-secondary-700 shadow-sm">
+        <div className="h-full px-4 sm:px-6 flex items-center justify-between">
+          {/* Left side */}
+          <div className="flex items-center space-x-4">
+            {/* Mobile menu button */}
+            <button
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              className="lg:hidden p-2 rounded-lg hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors"
+            >
+              <Bars3Icon className="h-5 w-5 text-secondary-600 dark:text-secondary-300" />
+            </button>
+            
+            {/* Logo */}
+            <Link to="/feed" className="flex items-center space-x-2">
+              <div className="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center">
+                <span className="text-white font-bold text-sm">R</span>
+              </div>
+              <span className="hidden sm:block text-xl font-bold text-primary-600">RentScout</span>
+            </Link>
+            
+            {/* Search bar - hidden on mobile */}
+            <div className="hidden md:flex items-center relative">
+              <MagnifyingGlassIcon className="absolute left-3 h-4 w-4 text-secondary-400" />
+              <input
+                type="text"
+                placeholder="Search properties..."
+                className="pl-10 pr-4 py-2 w-64 lg:w-80 border border-secondary-200 dark:border-secondary-600 rounded-lg bg-secondary-50 dark:bg-secondary-700 text-secondary-900 dark:text-secondary-100 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              />
+            </div>
+          </div>
+
+          {/* Center - Main Actions */}
+          <div className="hidden sm:flex items-center space-x-2">
+            {navbarItems.map((item) => (
+              <Link
+                key={item.path}
+                to={item.path}
+                className={`flex items-center px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  item.primary
+                    ? 'bg-primary-600 hover:bg-primary-700 text-white shadow-sm'
+                    : 'text-secondary-600 dark:text-secondary-300 hover:bg-secondary-100 dark:hover:bg-secondary-700'
+                }`}
+              >
+                <item.icon className="h-4 w-4 mr-2" />
+                {item.label}
+              </Link>
+            ))}
+          </div>
+
+          {/* Right side */}
           <div className="flex items-center space-x-2">
+            {/* Dark mode toggle */}
             <button
               onClick={toggleDarkMode}
-              className="p-2 rounded-lg hover:bg-secondary-100 dark:hover:bg-secondary-700"
+              className="p-2 rounded-lg hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors"
+              title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
             >
               {darkMode ? (
                 <SunIcon className="h-5 w-5 text-secondary-600 dark:text-secondary-300" />
@@ -190,165 +232,153 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                 <MoonIcon className="h-5 w-5 text-secondary-600 dark:text-secondary-300" />
               )}
             </button>
-            
-            <button className="p-2 rounded-lg hover:bg-secondary-100 dark:hover:bg-secondary-700 relative">
-              <BellIcon className="h-5 w-5 text-secondary-600 dark:text-secondary-300" />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-danger-500 rounded-full"></span>
-            </button>
-          </div>
-        </header>
-      )}
 
-      {/* Mobile Sidebar Overlay */}
-      <AnimatePresence>
-        {isMobile && sidebarOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 lg:hidden"
-          >
-            <div className="absolute inset-0 bg-black/50" onClick={() => setSidebarOpen(false)} />
-            <motion.div
-              initial={{ x: -300 }}
-              animate={{ x: 0 }}
-              exit={{ x: -300 }}
-              className="absolute left-0 top-0 h-full w-80 bg-white dark:bg-secondary-800 shadow-xl"
-            >
-              <div className="p-4">
-                <div className="flex items-center justify-between mb-6">
-                  <h2 className="text-2xl font-bold text-primary-600">RentScout</h2>
-                  <button
-                    onClick={() => setSidebarOpen(false)}
-                    className="p-2 rounded-lg hover:bg-secondary-100 dark:hover:bg-secondary-700"
+            {/* Notifications */}
+            <div className="relative" data-dropdown>
+              <button
+                onClick={() => setNotificationsOpen(!notificationsOpen)}
+                className="p-2 rounded-lg hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors relative"
+              >
+                {location.pathname === '/notifications' ? (
+                  <BellIconSolid className="h-5 w-5 text-primary-600" />
+                ) : (
+                  <BellIcon className="h-5 w-5 text-secondary-600 dark:text-secondary-300" />
+                )}
+                <span className="absolute top-1 right-1 w-2 h-2 bg-danger-500 rounded-full"></span>
+              </button>
+              
+              {/* Notifications dropdown */}
+              <AnimatePresence>
+                {notificationsOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    className="absolute right-0 mt-2 w-80 bg-white dark:bg-secondary-800 rounded-lg shadow-lg border border-secondary-200 dark:border-secondary-700 z-50"
                   >
-                    <XMarkIcon className="h-6 w-6 text-secondary-600 dark:text-secondary-300" />
-                  </button>
-                </div>
-
-                <div className="space-y-2 mb-6">
-                  {navItems.map((item) => (
-                    <NavLink key={item.path} item={item} mobile />
-                  ))}
-                </div>
-
-                <PostButton mobile />
-
-                <div className="mt-6 pt-6 border-t border-secondary-200 dark:border-secondary-700">
-                  <div className="flex items-center space-x-3 mb-4">
-                    <div className="w-10 h-10 bg-primary-600 rounded-full flex items-center justify-center">
-                      <span className="text-white font-medium">
-                        {user?.name.charAt(0).toUpperCase()}
-                      </span>
+                    <div className="p-4">
+                      <h3 className="text-sm font-semibold text-secondary-900 dark:text-secondary-100 mb-3">Notifications</h3>
+                      <div className="space-y-2">
+                        <div className="p-3 rounded-lg bg-secondary-50 dark:bg-secondary-700 text-sm">
+                          <p className="text-secondary-900 dark:text-secondary-100">New submission received</p>
+                          <p className="text-secondary-500 dark:text-secondary-400 text-xs mt-1">2 minutes ago</p>
+                        </div>
+                        <div className="p-3 rounded-lg text-sm">
+                          <p className="text-secondary-900 dark:text-secondary-100">Your request expired</p>
+                          <p className="text-secondary-500 dark:text-secondary-400 text-xs mt-1">1 hour ago</p>
+                        </div>
+                      </div>
+                      <button className="w-full mt-3 text-center text-sm text-primary-600 hover:text-primary-700 font-medium">
+                        View all notifications
+                      </button>
                     </div>
-                    <div>
-                      <p className="font-medium text-secondary-900 dark:text-secondary-100">
-                        {user?.name}
-                      </p>
-                      <p className="text-sm text-secondary-500 dark:text-secondary-400">
-                        {formatCredits(user?.ownedCredits || 0)} • {getCredibilityLabel(user?.credibilityScore || 50)}
-                      </p>
-                    </div>
-                  </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
 
-                  <button
-                    onClick={handleLogout}
-                    className="flex items-center w-full px-4 py-3 text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-900/20 rounded-lg transition-colors duration-200"
-                  >
-                    <ArrowRightOnRectangleIcon className="h-5 w-5 mr-3" />
-                    <span className="font-medium">Logout</span>
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <div className="flex">
-        {/* Desktop Sidebar */}
-        {!isMobile && (
-          <motion.aside
-            initial={{ x: -300 }}
-            animate={{ x: 0 }}
-            className="w-64 bg-white dark:bg-secondary-800 border-r border-secondary-200 dark:border-secondary-700 min-h-screen"
-          >
-            <div className="p-6">
-              <div className="flex items-center space-x-3 mb-8">
-                <div className="w-10 h-10 bg-primary-600 rounded-lg flex items-center justify-center">
-                  <span className="text-white font-bold text-lg">R</span>
-                </div>
-                <h1 className="text-2xl font-bold text-primary-600">RentScout</h1>
-              </div>
-
-              <nav className="space-y-2 mb-6">
-                {navItems.map((item) => (
-                  <NavLink key={item.path} item={item} />
-                ))}
-              </nav>
-
-              <PostButton />
-
-              <div className="mt-8 pt-6 border-t border-secondary-200 dark:border-secondary-700">
-                <div className="flex items-center justify-between mb-4">
-                  <button
-                    onClick={toggleDarkMode}
-                    className="p-2 rounded-lg hover:bg-secondary-100 dark:hover:bg-secondary-700"
-                  >
-                    {darkMode ? (
-                      <SunIcon className="h-5 w-5 text-secondary-600 dark:text-secondary-300" />
-                    ) : (
-                      <MoonIcon className="h-5 w-5 text-secondary-600 dark:text-secondary-300" />
-                    )}
-                  </button>
-                  
-                  <button className="p-2 rounded-lg hover:bg-secondary-100 dark:hover:bg-secondary-700 relative">
-                    <BellIcon className="h-5 w-5 text-secondary-600 dark:text-secondary-300" />
-                    <span className="absolute top-1 right-1 w-2 h-2 bg-danger-500 rounded-full"></span>
-                  </button>
-                </div>
-
-                <div className="flex items-center space-x-3 mb-4">
-                  <div className="w-12 h-12 bg-primary-600 rounded-full flex items-center justify-center">
-                    <span className="text-white font-medium text-lg">
-                      {user?.name.charAt(0).toUpperCase()}
+            {/* User menu or Login button */}
+            {user ? (
+              <div className="relative" data-dropdown>
+                <button
+                  onClick={() => setUserMenuOpen(!userMenuOpen)}
+                  className="flex items-center space-x-2 p-1 rounded-lg hover:bg-secondary-100 dark:hover:bg-secondary-700 transition-colors"
+                >
+                  <div className="w-8 h-8 bg-primary-600 rounded-full flex items-center justify-center">
+                    <span className="text-white font-medium text-sm">
+                      {user.name.charAt(0).toUpperCase()}
                     </span>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-medium text-secondary-900 dark:text-secondary-100 truncate">
-                      {user?.name}
+                  <div className="hidden sm:block text-left">
+                    <p className="text-sm font-medium text-secondary-900 dark:text-secondary-100">
+                      {user.name}
                     </p>
-                    <p className="text-sm text-secondary-500 dark:text-secondary-400 truncate">
-                      Score: {user?.credibilityScore || 50}
+                    <p className="text-xs text-secondary-500 dark:text-secondary-400">
+                      {user.ownedCredits || 0} credits
                     </p>
                   </div>
-                </div>
-
-                <button
-                  onClick={handleLogout}
-                  className="flex items-center w-full px-4 py-3 text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-900/20 rounded-lg transition-colors duration-200"
-                >
-                  <ArrowRightOnRectangleIcon className="h-5 w-5 mr-3" />
-                  <span className="font-medium">Logout</span>
+                  <ChevronDownIcon className="hidden sm:block h-4 w-4 text-secondary-500 dark:text-secondary-400" />
                 </button>
+                
+                {/* User dropdown */}
+                <AnimatePresence>
+                  {userMenuOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      className="absolute right-0 mt-2 w-56 bg-white dark:bg-secondary-800 rounded-lg shadow-lg border border-secondary-200 dark:border-secondary-700 z-50"
+                    >
+                      <div className="p-2">
+                        {userMenuItems.map((item) => (
+                          <Link
+                            key={item.path}
+                            to={item.path}
+                            onClick={() => setUserMenuOpen(false)}
+                            className="flex items-center px-3 py-2 text-sm text-secondary-700 dark:text-secondary-300 hover:bg-secondary-100 dark:hover:bg-secondary-700 rounded-lg transition-colors"
+                          >
+                            <item.icon className="h-4 w-4 mr-3" />
+                            {item.label}
+                          </Link>
+                        ))}
+                        <hr className="my-2 border-secondary-200 dark:border-secondary-600" />
+                        <button
+                          onClick={() => {
+                            setUserMenuOpen(false);
+                            handleLogout();
+                          }}
+                          className="flex items-center w-full px-3 py-2 text-sm text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-900/20 rounded-lg transition-colors"
+                        >
+                          <ArrowRightOnRectangleIcon className="h-4 w-4 mr-3" />
+                          Logout
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
-            </div>
-          </motion.aside>
-        )}
+            ) : (
+              <Link
+                to="/auth"
+                className="inline-flex items-center px-4 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-colors"
+              >
+                <UserIcon className="h-4 w-4 mr-2" />
+                Login
+              </Link>
+            )}
+          </div>
+        </div>
+      </header>
 
-        {/* Main Content */}
-        <main className={`flex-1 ${isMobile ? '' : 'ml-0'}`}>
-          {children}
-        </main>
-
-        {/* Mobile Post Button */}
-        {isMobile && <PostButton />}
-
-        {/* Mobile Bottom Navigation */}
-        {isMobile && (
-          <nav className="fixed bottom-0 left-0 right-0 bg-white dark:bg-secondary-800 border-t border-secondary-200 dark:border-secondary-700 px-4 py-2">
-            <div className="flex justify-around">
-              {navItems.slice(0, 4).map((item) => {
+      {/* Main Layout */}
+      <div className="flex-1 flex min-h-0">
+        {/* Sidebar - Fixed for desktop, overlay for mobile */}
+        <aside className={`${
+          isMobile 
+            ? `fixed inset-y-0 left-0 z-40 w-64 bg-white dark:bg-secondary-800 border-r border-secondary-200 dark:border-secondary-700 transform transition-transform duration-300 ease-in-out ${
+                sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+              }`
+            : 'w-16 lg:w-56 bg-white dark:bg-secondary-800 border-r border-secondary-200 dark:border-secondary-700 flex-shrink-0'
+        }`}>
+          <div className="h-full flex flex-col pt-4">
+            {/* Sidebar header for mobile */}
+            {isMobile && (
+              <div className="px-4 pb-4 border-b border-secondary-200 dark:border-secondary-700">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-lg font-semibold text-secondary-900 dark:text-secondary-100">Navigation</h2>
+                  <button
+                    onClick={() => setSidebarOpen(false)}
+                    className="p-1 rounded-lg hover:bg-secondary-100 dark:hover:bg-secondary-700"
+                  >
+                    <XMarkIcon className="h-5 w-5 text-secondary-500 dark:text-secondary-400" />
+                  </button>
+                </div>
+              </div>
+            )}
+            
+            {/* Navigation items */}
+            <nav className="flex-1 px-3 space-y-1">
+              {visibleNavItems.map((item) => {
                 const isActive = location.pathname === item.path;
                 const Icon = isActive ? item.iconSolid : item.icon;
                 
@@ -356,21 +386,75 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                   <Link
                     key={item.path}
                     to={item.path}
-                    className={`flex flex-col items-center py-2 px-3 rounded-lg transition-colors duration-200 ${
-                      isActive 
-                        ? 'text-primary-600' 
-                        : 'text-secondary-500 dark:text-secondary-400'
+                    onClick={() => isMobile && setSidebarOpen(false)}
+                    className={`flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors group ${
+                      isActive
+                        ? 'bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300'
+                        : 'text-secondary-600 dark:text-secondary-300 hover:bg-secondary-100 dark:hover:bg-secondary-700 hover:text-secondary-900 dark:hover:text-secondary-100'
                     }`}
+                    title={!isMobile && !sidebarOpen ? item.label : undefined}
                   >
-                    <Icon className="h-6 w-6" />
-                    <span className="text-xs mt-1">{item.label}</span>
+                    <Icon className="h-5 w-5 flex-shrink-0" />
+                    <span className={`ml-3 ${!isMobile && 'lg:block hidden'} ${isMobile ? 'block' : ''}`}>
+                      {item.label}
+                    </span>
                   </Link>
                 );
               })}
-            </div>
-          </nav>
+            </nav>
+            
+            {/* Mobile Action Button */}
+            {isMobile && (
+              <div className="p-3 border-t border-secondary-200 dark:border-secondary-700">
+                {user ? (
+                  <Link
+                    to="/post-request"
+                    onClick={() => setSidebarOpen(false)}
+                    className="flex items-center justify-center w-full px-4 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-lg font-medium transition-colors"
+                  >
+                    <PlusIcon className="h-5 w-5 mr-2" />
+                    Post Request
+                  </Link>
+                ) : (
+                  <Link
+                    to="/auth"
+                    onClick={() => setSidebarOpen(false)}
+                    className="flex items-center justify-center w-full px-4 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-lg font-medium transition-colors"
+                  >
+                    <UserIcon className="h-5 w-5 mr-2" />
+                    Login
+                  </Link>
+                )}
+              </div>
+            )}
+          </div>
+        </aside>
+
+        {/* Mobile sidebar overlay */}
+        {isMobile && sidebarOpen && (
+          <div 
+            className="fixed inset-0 bg-black bg-opacity-50 z-30" 
+            onClick={() => setSidebarOpen(false)}
+          />
         )}
+
+        {/* Main content area */}
+        <main className="flex-1 min-w-0 overflow-hidden">
+          <div className="h-full overflow-y-auto">
+            {children}
+          </div>
+        </main>
       </div>
+
+      {/* Mobile floating action button */}
+      {isMobile && (
+        <Link
+          to="/post-request"
+          className="fixed bottom-6 right-6 w-14 h-14 bg-primary-600 hover:bg-primary-700 text-white rounded-full shadow-lg hover:shadow-xl flex items-center justify-center z-30 transition-all duration-200"
+        >
+          <PlusIcon className="h-6 w-6" />
+        </Link>
+      )}
     </div>
   );
 };

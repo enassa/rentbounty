@@ -20,7 +20,7 @@ import {
 import { CheckCircleIcon, XCircleIcon } from '@heroicons/react/24/solid';
 import { useAppSelector, useAppDispatch } from '../../hooks/redux';
 import { setCurrentRequest, incrementSubmissionCount, incrementAcceptedSubmissionCount } from '../../store/slices/requestsSlice';
-import { addSubmission, acceptSubmission, rejectSubmission } from '../../store/slices/submissionsSlice';
+import { addSubmission, acceptSubmission, rejectSubmission, fetchSubmissionsSuccess } from '../../store/slices/submissionsSlice';
 import { addEarnedCredits } from '../../store/slices/walletSlice';
 import { updateCredibility } from '../../store/slices/authSlice';
 import { getDummyRequests, getDummySubmissions } from '../../data/dummyData';
@@ -73,6 +73,10 @@ const RequestDetailPage: React.FC = () => {
       if (request) {
         dispatch(setCurrentRequest(request));
       }
+      
+      // Load submissions for this request
+      const allSubmissions = getDummySubmissions();
+      dispatch(fetchSubmissionsSuccess(allSubmissions));
     }
   }, [id, dispatch]);
 

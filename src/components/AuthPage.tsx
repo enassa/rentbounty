@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
 import { useAppDispatch } from '../hooks/redux';
 import { loginSuccess } from '../store/slices/authSlice';
@@ -9,6 +10,8 @@ import type { User } from '../types';
 
 const AuthPage: React.FC = () => {
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [isLogin, setIsLogin] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
@@ -17,6 +20,9 @@ const AuthPage: React.FC = () => {
     name: '',
     phone: '',
   });
+
+  // Get the redirect path from location state or default to feed
+  const redirectPath = (location.state as any)?.from?.pathname || '/feed';
 
   // Demo users for quick login
   const demoUsers = [
@@ -67,6 +73,7 @@ const AuthPage: React.FC = () => {
       if (demoUser) {
         dispatch(loginSuccess(demoUser));
         localStorage.setItem('rentscout_user', JSON.stringify(demoUser));
+        navigate(redirectPath, { replace: true });
       } else {
         alert('Demo users: client@demo.com, admin@demo.com, kyc@demo.com');
       }
@@ -87,12 +94,14 @@ const AuthPage: React.FC = () => {
       
       dispatch(loginSuccess(newUser));
       localStorage.setItem('rentscout_user', JSON.stringify(newUser));
+      navigate(redirectPath, { replace: true });
     }
   };
 
   const handleDemoLogin = (user: typeof demoUsers[0]) => {
     dispatch(loginSuccess(user));
     localStorage.setItem('rentscout_user', JSON.stringify(user));
+    navigate(redirectPath, { replace: true });
   };
 
   return (

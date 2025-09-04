@@ -12,6 +12,8 @@ import WalletPage from './pages/wallet/WalletPage';
 import ProfilePage from './pages/profile/ProfilePage';
 import AdminPage from './pages/admin/AdminPage';
 import RequestDetailPage from './pages/feed/RequestDetailPage';
+import PaymentTest from './components/payment/PaymentTest';
+import ProtectedRoute from './components/ProtectedRoute';
 import { createDummyUsers, createDummyRequests, createDummySubmissions } from './data/dummyData';
 
 function App() {
@@ -31,23 +33,54 @@ function App() {
     }
   }, [dispatch]);
 
-  if (!isAuthenticated) {
-    return <AuthPage />;
-  }
-
   return (
     <Layout>
       <Routes>
-        <Route path="/" element={<Navigate to="/feed" replace />} />
+        {/* Public routes - accessible without authentication */}
+        <Route path="/" element={<FeedPage />} />
         <Route path="/feed" element={<FeedPage />} />
         <Route path="/requests/:id" element={<RequestDetailPage />} />
-        <Route path="/post-request" element={<PostRequestPage />} />
-        <Route path="/my-requests" element={<MyRequestsPage />} />
-        <Route path="/submissions" element={<SubmissionsPage />} />
-        <Route path="/wallet" element={<WalletPage />} />
-        <Route path="/profile" element={<ProfilePage />} />
-        <Route path="/admin" element={<AdminPage />} />
-        <Route path="*" element={<Navigate to="/feed" replace />} />
+        <Route path="/auth" element={<AuthPage />} />
+        
+        {/* Protected routes - require authentication */}
+        <Route path="/post-request" element={
+          <ProtectedRoute>
+            <PostRequestPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/my-requests" element={
+          <ProtectedRoute>
+            <MyRequestsPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/submissions" element={
+          <ProtectedRoute>
+            <SubmissionsPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/wallet" element={
+          <ProtectedRoute>
+            <WalletPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/profile" element={
+          <ProtectedRoute>
+            <ProfilePage />
+          </ProtectedRoute>
+        } />
+        <Route path="/admin" element={
+          <ProtectedRoute>
+            <AdminPage />
+          </ProtectedRoute>
+        } />
+        <Route path="/payment-test" element={
+          <ProtectedRoute>
+            <PaymentTest />
+          </ProtectedRoute>
+        } />
+        
+        {/* Fallback */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Layout>
   );

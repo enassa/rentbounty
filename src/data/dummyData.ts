@@ -150,8 +150,10 @@ export const createDummyUsers = (): User[] => {
 };
 
 export const createDummyRequests = (): Request[] => {
-  const users = demoData.users;
-  if (users.length === 0) createDummyUsers();
+  let users = demoData.users;
+  if (users.length === 0) {
+    users = createDummyUsers();
+  }
 
   const requests: Request[] = [
     {
@@ -315,37 +317,45 @@ export const createDummyRequests = (): Request[] => {
 };
 
 export const createDummySubmissions = (): Submission[] => {
-  const users = demoData.users;
-  const requests = demoData.requests;
+  let users = demoData.users;
+  let requests = demoData.requests;
   
-  if (users.length === 0) createDummyUsers();
-  if (requests.length === 0) createDummyRequests();
+  if (users.length === 0) {
+    users = createDummyUsers();
+  }
+  if (requests.length === 0) {
+    requests = createDummyRequests();
+  }
 
   const submissions: Submission[] = [
-    // Submissions for "2 Bedroom Apartment in East Legon"
+    // Submissions for "2 Bedroom Apartment in East Legon" (request[0]) - Comprehensive acceptance flow
     {
       id: generateId(),
       requestId: requests[0].id,
       userId: users[3].id, // Alice Johnson
-      title: 'Modern 2BR Apartment - East Legon',
-      description: 'Beautiful 2-bedroom apartment with modern fixtures, 24/7 security, backup generator, and parking space. Located in a gated community.',
+      title: 'Premium 2BR with Pool & Gym - East Legon',
+      description: 'Stunning 2-bedroom apartment in a luxury gated community. Features include 24/7 security with CCTV, backup generator, swimming pool, fully equipped gym, children\'s playground, and dedicated parking. The apartment has modern fixtures, central air conditioning, walk-in closets, and a balcony with garden views. Located just 3 minutes from A&C Mall.',
       location: {
         region: 'Greater Accra',
         city: 'Accra',
         area: 'East Legon',
-        description: '5 minutes from A&C Mall'
+        description: '3 minutes from A&C Mall, opposite American International School, gated community'
       },
       rent: 3200,
       deposit: 6400,
-      features: ['Parking', '24/7 Security', 'Generator', 'Gated Community', 'Modern Kitchen'],
+      features: [
+        'Gated Community', '24/7 Security with CCTV', 'Swimming Pool', 'Fully Equipped Gym', 
+        'Children\'s Playground', 'Backup Generator', 'Central Air Conditioning', 
+        'Balcony with Garden View', 'Modern Kitchen', 'Dedicated Parking Space'
+      ],
       contactInfo: {
         phone: '+233241234570',
         whatsapp: '+233241234570',
-        email: 'alice@example.com'
+        email: 'alice.properties@example.com'
       },
       status: SUBMISSION_STATUS.ACCEPTED,
       createdAt: '2024-03-01T10:30:00Z',
-      rewardReceived: 1, // Mini reward
+      rewardReceived: 1, // Mini reward for accepted submission
       user: users[3],
       request: requests[0],
     },
@@ -353,20 +363,25 @@ export const createDummySubmissions = (): Submission[] => {
       id: generateId(),
       requestId: requests[0].id,
       userId: users[5].id, // Sarah Wilson
-      title: 'Spacious 2BR with Garden - East Legon',
-      description: 'Spacious 2-bedroom apartment with a small garden, perfect for relaxation. All amenities included.',
+      title: 'Garden View 2BR with Study - East Legon',
+      description: 'Beautiful 2-bedroom apartment with additional study/home office space. The unit features a private garden area, perfect for relaxation and outdoor activities. Pet-friendly environment with ample space for pets to roam. Recently renovated with smart home features.',
       location: {
         region: 'Greater Accra',
         city: 'Accra',
         area: 'East Legon',
-        description: 'Quiet residential area'
+        description: 'Quiet residential street, 5 minutes walk to East Legon shops'
       },
       rent: 2800,
       deposit: 5600,
-      features: ['Garden', 'Parking', 'Security', 'Quiet Area'],
+      features: [
+        'Private Garden Area', 'Home Office/Study Room', 'Pet Friendly Environment', 
+        'Smart Home Features', 'Solar Water Heating', 'Energy Efficient Appliances',
+        'Renovated Kitchen', 'Master Bedroom Ensuite', 'Parking Space'
+      ],
       contactInfo: {
         phone: '+233241234572',
-        email: 'sarah@example.com'
+        whatsapp: '+233241234572',
+        email: 'sarah.homes@example.com'
       },
       status: SUBMISSION_STATUS.ACCEPTED,
       createdAt: '2024-03-01T12:15:00Z',
@@ -378,45 +393,196 @@ export const createDummySubmissions = (): Submission[] => {
       id: generateId(),
       requestId: requests[0].id,
       userId: users[7].id, // Emma Thompson
-      title: '2BR Near Shopping Centers',
-      description: 'Well-maintained 2-bedroom apartment very close to major shopping centers and restaurants.',
+      title: 'Executive 2BR Near Shopping District - East Legon',
+      description: 'Exceptionally located 2-bedroom executive apartment in the heart of East Legon\'s shopping district. Walking distance to Accra Mall, A&C Mall, and numerous restaurants. The apartment features floor-to-ceiling windows, modern appliances, marble countertops, and a private balcony.',
       location: {
         region: 'Greater Accra',
         city: 'Accra',
         area: 'East Legon',
-        description: 'Walking distance to malls'
+        description: 'Walking distance to Accra Mall and A&C Mall, heart of shopping district'
       },
       rent: 3500,
       deposit: 7000,
-      features: ['Close to Malls', 'Restaurants Nearby', 'Public Transport'],
+      features: [
+        'Walking Distance to Malls', 'Floor-to-Ceiling Windows', 'Marble Countertops',
+        'Modern Appliances Package', 'Private Balcony', 'Executive Finishes',
+        'Underground Parking', 'Elevator Access', 'Concierge Service'
+      ],
       contactInfo: {
         phone: '+233241234574',
-        whatsapp: '+233241234574'
+        whatsapp: '+233241234574',
+        email: 'emma.executive@example.com'
       },
-      status: SUBMISSION_STATUS.PENDING,
+      status: SUBMISSION_STATUS.ACCEPTED,
       createdAt: '2024-03-02T08:45:00Z',
+      rewardReceived: 1,
       user: users[7],
       request: requests[0],
     },
-    // Submissions for "Single Room Self-Contained in Tema"
+    {
+      id: generateId(),
+      requestId: requests[0].id,
+      userId: users[4].id, // Michael Brown
+      title: 'Ultra-Luxury 2BR Penthouse - East Legon Extension',
+      description: 'Exclusive 2-bedroom penthouse apartment with panoramic city views. Features include private rooftop terrace, jacuzzi, wine cellar, smart home automation, premium Italian marble finishes, and a private elevator. This is luxury living at its finest.',
+      location: {
+        region: 'Greater Accra',
+        city: 'Accra',
+        area: 'East Legon',
+        description: 'East Legon Extension, premium high-rise building, panoramic city views'
+      },
+      rent: 5500,
+      deposit: 11000,
+      features: [
+        'Penthouse Level', 'Private Rooftop Terrace', 'Jacuzzi', 'Wine Cellar',
+        'Smart Home Automation', 'Italian Marble Finishes', 'Private Elevator',
+        'Panoramic City Views', 'Housekeeping Service', 'Valet Parking', '24/7 Concierge'
+      ],
+      contactInfo: {
+        phone: '+233241234571',
+        whatsapp: '+233241234571',
+        email: 'michael.luxury@example.com'
+      },
+      status: SUBMISSION_STATUS.PENDING,
+      createdAt: '2024-03-02T14:30:00Z',
+      user: users[4],
+      request: requests[0],
+    },
+    {
+      id: generateId(),
+      requestId: requests[0].id,
+      userId: users[6].id, // David Martinez
+      title: 'Affordable 2BR Starter Home - East Legon Borders',
+      description: 'Budget-friendly 2-bedroom apartment perfect for young professionals or small families starting out. While basic, the unit is clean, well-maintained, and offers good value for money. Located on the borders of East Legon.',
+      location: {
+        region: 'Greater Accra',
+        city: 'Accra',
+        area: 'East Legon',
+        description: 'Borders of East Legon, main road access, public transport available'
+      },
+      rent: 1800,
+      deposit: 3600,
+      features: [
+        'Budget Friendly', 'Clean and Well-Maintained', 'Basic Amenities',
+        'Public Transport Access', 'Main Road Location', 'Water Supply',
+        'Electricity Stable', 'Security Gate', 'Parking Available'
+      ],
+      contactInfo: {
+        phone: '+233241234573',
+        email: 'david.budget@example.com'
+      },
+      status: SUBMISSION_STATUS.REJECTED,
+      createdAt: '2024-03-01T16:45:00Z',
+      user: users[6],
+      request: requests[0],
+    },
+    {
+      id: generateId(),
+      requestId: requests[0].id,
+      userId: users[1].id, // Jane Admin
+      title: 'Diplomatic Quarter 2BR - East Legon',
+      description: 'Sophisticated 2-bedroom apartment in the diplomatic quarter of East Legon. Features enhanced security, executive finishes, and proximity to embassies and international schools.',
+      location: {
+        region: 'Greater Accra',
+        city: 'Accra',
+        area: 'East Legon',
+        description: 'Diplomatic quarter, near embassies and international schools'
+      },
+      rent: 4200,
+      deposit: 8400,
+      features: [
+        'Diplomatic Quarter Location', 'Enhanced Security', 'Executive Finishes',
+        'Private Study Room', 'Near Embassies', 'International School Access',
+        'Business Center Access', 'VIP Services'
+      ],
+      contactInfo: {
+        phone: '+233241234568',
+        email: 'jane.diplomatic@example.com'
+      },
+      status: SUBMISSION_STATUS.PENDING,
+      createdAt: '2024-03-02T11:20:00Z',
+      user: users[1],
+      request: requests[0],
+    },
+    {
+      id: generateId(),
+      requestId: requests[0].id,
+      userId: users[0].id, // John Client
+      title: 'Tech-Smart 2BR with Home Office - East Legon',
+      description: 'Modern 2-bedroom apartment designed for the tech-savvy professional. Features high-speed fiber internet, smart lighting, automated climate control, and a dedicated home office with tech setup. Perfect for remote workers.',
+      location: {
+        region: 'Greater Accra',
+        city: 'Accra',
+        area: 'East Legon',
+        description: 'Tech hub area, fiber internet coverage, co-working spaces nearby'
+      },
+      rent: 3400,
+      deposit: 6800,
+      features: [
+        'High-Speed Fiber Internet', 'Smart Lighting System', 'Automated Climate Control',
+        'Dedicated Home Office', 'Tech Setup Ready', 'Video Conferencing Setup',
+        'Backup Power System', 'Co-working Space Access'
+      ],
+      contactInfo: {
+        phone: '+233241234567',
+        whatsapp: '+233241234567',
+        email: 'john.tech@example.com'
+      },
+      status: SUBMISSION_STATUS.PENDING,
+      createdAt: '2024-03-02T16:15:00Z',
+      user: users[0],
+      request: requests[0],
+    },
+    {
+      id: generateId(),
+      requestId: requests[0].id,
+      userId: users[2].id, // Bob KYC Admin
+      title: 'Substandard 2BR - Poor Condition',
+      description: 'Two-bedroom apartment available at low cost. Please note that the property needs significant repairs and maintenance. Some plumbing issues, electrical problems, and general wear and tear.',
+      location: {
+        region: 'Greater Accra',
+        city: 'Accra',
+        area: 'East Legon',
+        description: 'Older building, needs renovation, limited parking'
+      },
+      rent: 1500,
+      deposit: 3000,
+      features: [
+        'Low Cost', 'Needs Repairs', 'Basic Structure', 'Limited Amenities'
+      ],
+      contactInfo: {
+        phone: '+233241234569'
+      },
+      status: SUBMISSION_STATUS.REJECTED,
+      createdAt: '2024-03-01T09:00:00Z',
+      user: users[2],
+      request: requests[0],
+    },
+    
+    // Submissions for "Single Room Self-Contained in Tema" (request[1]) - Rich variety
     {
       id: generateId(),
       requestId: requests[1].id,
       userId: users[0].id, // John Client
-      title: 'Clean Single Room - Community 25',
-      description: 'Very clean single room self-contained with private bathroom and kitchenette. Perfect for professionals.',
+      title: 'Executive Single Room - Harbor View Tema',
+      description: 'Exceptional single room self-contained unit with stunning harbor views. Perfect for young professionals working in the port area. Features modern fixtures, high-speed internet, air conditioning, and a fully equipped kitchenette. The building has 24/7 security and backup generator.',
       location: {
         region: 'Greater Accra',
         city: 'Tema',
         area: 'Community 25',
-        description: 'Safe neighborhood'
+        description: 'Direct harbor view, 5 minutes to Tema Port, secure building with elevator'
       },
-      rent: 1000,
-      deposit: 2000,
-      features: ['Private Bathroom', 'Kitchenette', 'Safe Area', 'Water Always Available'],
+      rent: 1100,
+      deposit: 2200,
+      features: [
+        'Harbor View', 'Air Conditioning', 'High-Speed Internet', 'Modern Kitchenette',
+        'Private Bathroom', '24/7 Security', 'Backup Generator', 'Elevator Access',
+        'Water Storage', 'Cable TV Ready', 'Furnished Option Available'
+      ],
       contactInfo: {
         phone: '+233241234567',
-        email: 'john@demo.com'
+        whatsapp: '+233241234567',
+        email: 'john.harbor@example.com'
       },
       status: SUBMISSION_STATUS.ACCEPTED,
       createdAt: '2024-02-28T16:20:00Z',
@@ -427,26 +593,355 @@ export const createDummySubmissions = (): Submission[] => {
     {
       id: generateId(),
       requestId: requests[1].id,
-      userId: users[4].id, // Michael Brown
-      title: 'Modern Single Room with AC',
-      description: 'Modern single room with air conditioning, private bathroom, and small kitchen area.',
+      userId: users[3].id, // Alice Johnson
+      title: 'Professional Single Room - Community 25',
+      description: 'Perfect single room for working professionals. Recently renovated with modern amenities, reliable power supply, and excellent water pressure. The room includes a work desk area, fast internet connection, and is located in a quiet, safe neighborhood.',
       location: {
         region: 'Greater Accra',
         city: 'Tema',
         area: 'Community 25',
-        description: 'Close to the main road'
+        description: 'Quiet residential area, close to banks and shopping, good security'
       },
-      rent: 1200,
-      deposit: 2400,
-      features: ['Air Conditioning', 'Private Bathroom', 'Kitchen Area', 'Good Ventilation'],
+      rent: 950,
+      deposit: 1900,
+      features: [
+        'Recently Renovated', 'Work Desk Area', 'Fast Internet', 'Excellent Water Pressure',
+        'Reliable Power Supply', 'Quiet Neighborhood', 'Safe Location', 'Modern Fixtures',
+        'Private Entrance', 'Parking Available'
+      ],
       contactInfo: {
-        phone: '+233241234571'
+        phone: '+233241234570',
+        whatsapp: '+233241234570',
+        email: 'alice.professional@example.com'
+      },
+      status: SUBMISSION_STATUS.ACCEPTED,
+      createdAt: '2024-02-28T14:45:00Z',
+      rewardReceived: 1,
+      user: users[3],
+      request: requests[1],
+    },
+    {
+      id: generateId(),
+      requestId: requests[1].id,
+      userId: users[4].id, // Michael Brown
+      title: 'Luxury Single Room with AC - Community 25',
+      description: 'Premium single room with air conditioning, modern bathroom, and small kitchen area. Great ventilation and natural light. The unit is fully furnished with quality furniture and appliances. However, the rent is above the requested budget range.',
+      location: {
+        region: 'Greater Accra',
+        city: 'Tema',
+        area: 'Community 25',
+        description: 'Close to the main road, easy transport access, modern building'
+      },
+      rent: 1400,
+      deposit: 2800,
+      features: [
+        'Air Conditioning', 'Fully Furnished', 'Modern Bathroom', 'Kitchen Area', 
+        'Quality Furniture', 'Good Ventilation', 'Natural Light', 'Modern Building'
+      ],
+      contactInfo: {
+        phone: '+233241234571',
+        email: 'michael.luxury@example.com'
       },
       status: SUBMISSION_STATUS.REJECTED,
       createdAt: '2024-03-01T14:00:00Z',
       user: users[4],
       request: requests[1],
     },
+    {
+      id: generateId(),
+      requestId: requests[1].id,
+      userId: users[7].id, // Emma Thompson
+      title: 'Cozy Single Room - Partial Harbor View',
+      description: 'Cozy and comfortable single room with partial harbor view. Self-contained with modern fixtures and reliable utilities. The room is well-ventilated with good natural lighting. Perfect for someone who appreciates a peaceful environment.',
+      location: {
+        region: 'Greater Accra',
+        city: 'Tema',
+        area: 'Community 25',
+        description: 'Partial harbor view, peaceful environment, close to amenities'
+      },
+      rent: 1050,
+      deposit: 2100,
+      features: [
+        'Partial Harbor View', 'Modern Fixtures', 'Reliable Utilities', 'Self-Contained', 
+        'Secure Building', 'Good Ventilation', 'Natural Lighting', 'Peaceful Environment'
+      ],
+      contactInfo: {
+        phone: '+233241234574',
+        whatsapp: '+233241234574',
+        email: 'emma.cozy@example.com'
+      },
+      status: SUBMISSION_STATUS.PENDING,
+      createdAt: '2024-03-01T09:30:00Z',
+      user: users[7],
+      request: requests[1],
+    },
+    {
+      id: generateId(),
+      requestId: requests[1].id,
+      userId: users[5].id, // Sarah Wilson
+      title: 'Student-Friendly Single Room - Budget Option',
+      description: 'Basic but clean single room perfect for students or budget-conscious individuals. While it lacks some modern amenities, it provides essential facilities at an affordable price. Good for short-term stays.',
+      location: {
+        region: 'Greater Accra',
+        city: 'Tema',
+        area: 'Community 25',
+        description: 'Student area, affordable, basic amenities available'
+      },
+      rent: 650,
+      deposit: 1300,
+      features: [
+        'Student Friendly', 'Budget Option', 'Basic but Clean', 'Essential Facilities',
+        'Affordable Price', 'Short-term Friendly'
+      ],
+      contactInfo: {
+        phone: '+233241234572',
+        email: 'sarah.budget@example.com'
+      },
+      status: SUBMISSION_STATUS.REJECTED,
+      createdAt: '2024-02-29T11:20:00Z',
+      user: users[5],
+      request: requests[1],
+    },
+    {
+      id: generateId(),
+      requestId: requests[1].id,
+      userId: users[6].id, // David Martinez
+      title: 'Modern Single Room - Tech Ready',
+      description: 'Tech-ready single room with high-speed internet, multiple power outlets, and modern amenities. Perfect for digital professionals and remote workers. Includes workspace setup and video conferencing capabilities.',
+      location: {
+        region: 'Greater Accra',
+        city: 'Tema',
+        area: 'Community 25',
+        description: 'Tech-friendly area, good internet coverage, business district nearby'
+      },
+      rent: 1150,
+      deposit: 2300,
+      features: [
+        'High-Speed Internet', 'Multiple Power Outlets', 'Workspace Setup', 
+        'Video Conferencing Ready', 'Modern Amenities', 'Tech-Friendly Environment'
+      ],
+      contactInfo: {
+        phone: '+233241234573',
+        whatsapp: '+233241234573',
+        email: 'david.tech@example.com'
+      },
+      status: SUBMISSION_STATUS.PENDING,
+      createdAt: '2024-03-01T13:45:00Z',
+      user: users[6],
+      request: requests[1],
+    },
+
+    // Additional submissions for other requests if they exist
+    // Submissions for "3 Bedroom House in Kumasi" (request[2]) if exists
+    ...(requests[2] ? [
+      {
+        id: generateId(),
+        requestId: requests[2].id,
+        userId: users[3].id, // Alice Johnson
+        title: 'Family Paradise 3BR - Kumasi Ahodwo',
+        description: 'Exceptional 3-bedroom family house with expansive compound, perfect for families with children. Located in prestigious Ahodwo neighborhood with top-tier schools nearby. Features include a children\'s play area, mature garden with fruit trees, 3-car garage, and domestic quarters for house help.',
+        location: {
+          region: 'Ashanti',
+          city: 'Kumasi',
+          area: 'Ahodwo',
+          description: 'Prestigious Ahodwo neighborhood, near international schools, family-friendly community'
+        },
+        rent: 2700,
+        deposit: 5400,
+        features: [
+          'Expansive Compound', 'Children\'s Play Area', 'Mature Garden with Fruit Trees', 
+          '3-Car Garage', 'Domestic Quarters', 'Near Top Schools', 'Family-Friendly Community',
+          'Security System', 'Backup Water Storage', 'Spacious Living Areas'
+        ],
+        contactInfo: {
+          phone: '+233241234570',
+          whatsapp: '+233241234570',
+          email: 'alice.family@example.com'
+        },
+        status: SUBMISSION_STATUS.ACCEPTED,
+        createdAt: '2024-02-27T13:45:00Z',
+        rewardReceived: 1,
+        user: users[3],
+        request: requests[2],
+      },
+      {
+        id: generateId(),
+        requestId: requests[2].id,
+        userId: users[5].id, // Sarah Wilson
+        title: 'Eco-Friendly 3BR House - Modern Kumasi',
+        description: 'Environmentally conscious 3-bedroom house with solar panels, rainwater harvesting system, and energy-efficient appliances. Contemporary design with open-plan living, modern kitchen, and sustainable features throughout.',
+        location: {
+          region: 'Ashanti',
+          city: 'Kumasi',
+          area: 'Ahodwo',
+          description: 'Modern eco-friendly neighborhood, good infrastructure, sustainable community'
+        },
+        rent: 3100,
+        deposit: 6200,
+        features: [
+          'Solar Panel System', 'Rainwater Harvesting', 'Energy-Efficient Appliances',
+          'Contemporary Design', 'Open-Plan Living', 'Modern Kitchen', 'Sustainable Features',
+          'LED Lighting', 'Smart Home Features', 'Eco-Friendly Materials'
+        ],
+        contactInfo: {
+          phone: '+233241234572',
+          whatsapp: '+233241234572',
+          email: 'sarah.eco@example.com'
+        },
+        status: SUBMISSION_STATUS.PENDING,
+        createdAt: '2024-02-28T10:15:00Z',
+        user: users[5],
+        request: requests[2],
+      },
+      {
+        id: generateId(),
+        requestId: requests[2].id,
+        userId: users[7].id, // Emma Thompson
+        title: 'Executive 3BR with Home Office - Kumasi',
+        description: 'Executive-level 3-bedroom house designed for professionals. Features dedicated home office, conference room, high-speed internet infrastructure, and executive finishes. Perfect for business executives or professionals who work from home.',
+        location: {
+          region: 'Ashanti',
+          city: 'Kumasi',
+          area: 'Ahodwo',
+          description: 'Executive area, business district proximity, professional community'
+        },
+        rent: 3500,
+        deposit: 7000,
+        features: [
+          'Dedicated Home Office', 'Conference Room', 'High-Speed Internet Infrastructure',
+          'Executive Finishes', 'Business Center Access', 'Professional Community',
+          'Security System', 'Backup Generator', 'Executive Parking'
+        ],
+        contactInfo: {
+          phone: '+233241234574',
+          whatsapp: '+233241234574',
+          email: 'emma.executive@example.com'
+        },
+        status: SUBMISSION_STATUS.PENDING,
+        createdAt: '2024-02-28T15:30:00Z',
+        user: users[7],
+        request: requests[2],
+      },
+      {
+        id: generateId(),
+        requestId: requests[2].id,
+        userId: users[4].id, // Michael Brown
+        title: 'Basic 3BR Family House - Budget Option',
+        description: 'Simple 3-bedroom house suitable for budget-conscious families. While basic, the house is structurally sound and provides essential family living space. Some maintenance issues need attention.',
+        location: {
+          region: 'Ashanti',
+          city: 'Kumasi',
+          area: 'Ahodwo',
+          description: 'Affordable area, basic amenities, family-oriented'
+        },
+        rent: 1800,
+        deposit: 3600,
+        features: [
+          'Budget-Friendly', 'Basic Family Living', 'Structurally Sound',
+          'Essential Amenities', 'Family-Oriented Area'
+        ],
+        contactInfo: {
+          phone: '+233241234571',
+          email: 'michael.basic@example.com'
+        },
+        status: SUBMISSION_STATUS.REJECTED,
+        createdAt: '2024-02-27T09:20:00Z',
+        user: users[4],
+        request: requests[2],
+      }
+    ] : []),
+
+    // Submissions for "Studio Apartment in Takoradi" (request[3]) if exists
+    ...(requests[3] ? [
+      {
+        id: generateId(),
+        requestId: requests[3].id,
+        userId: users[6].id, // David Martinez
+        title: 'Oceanfront Studio Paradise - Takoradi Beach',
+        description: 'Breathtaking studio apartment with direct ocean views and beach access. Perfect for someone who loves the beach lifestyle and peaceful coastal environment. Features floor-to-ceiling windows, modern studio layout, and furnished beachside living.',
+        location: {
+          region: 'Western',
+          city: 'Takoradi',
+          area: 'Beach Road',
+          description: 'Direct oceanfront location with private beach access, pristine coastal setting'
+        },
+        rent: 1800,
+        deposit: 3600,
+        features: [
+          'Direct Ocean Views', 'Private Beach Access', 'Floor-to-Ceiling Windows',
+          'Modern Studio Layout', 'Furnished', 'Beachside Living', 'Peaceful Environment',
+          'Coastal Breeze', 'Sunset Views', 'Water Sports Access'
+        ],
+        contactInfo: {
+          phone: '+233241234573',
+          whatsapp: '+233241234573',
+          email: 'david.beach@example.com'
+        },
+        status: SUBMISSION_STATUS.ACCEPTED,
+        createdAt: '2024-02-26T15:30:00Z',
+        rewardReceived: 1,
+        user: users[6],
+        request: requests[3],
+      },
+      {
+        id: generateId(),
+        requestId: requests[3].id,
+        userId: users[7].id, // Emma Thompson
+        title: 'Business District Studio - Takoradi Center',
+        description: 'Contemporary studio apartment in the bustling heart of Takoradi business district. Walking distance to shops, restaurants, banks, and offices. Perfect for business professionals who value convenience and urban lifestyle.',
+        location: {
+          region: 'Western',
+          city: 'Takoradi',
+          area: 'City Center',
+          description: 'Central business district, walking distance to amenities, urban lifestyle'
+        },
+        rent: 1400,
+        deposit: 2800,
+        features: [
+          'Business District Location', 'Walking Distance to Shops', 'Near Restaurants',
+          'Bank Access', 'Office Proximity', 'Urban Lifestyle', 'Public Transport Hub',
+          'Business Services', 'Contemporary Design'
+        ],
+        contactInfo: {
+          phone: '+233241234574',
+          whatsapp: '+233241234574',
+          email: 'emma.business@example.com'
+        },
+        status: SUBMISSION_STATUS.REJECTED,
+        createdAt: '2024-02-27T08:20:00Z',
+        user: users[7],
+        request: requests[3],
+      },
+      {
+        id: generateId(),
+        requestId: requests[3].id,
+        userId: users[0].id, // John Client
+        title: 'Artist\'s Loft Studio - Creative Quarter',
+        description: 'Unique studio space in Takoradi\'s emerging creative quarter. High ceilings, excellent natural light, and artistic community atmosphere. Perfect for artists, designers, or creative professionals seeking inspiration.',
+        location: {
+          region: 'Western',
+          city: 'Takoradi',
+          area: 'Creative Quarter',
+          description: 'Emerging arts district, creative community, galleries and studios nearby'
+        },
+        rent: 1300,
+        deposit: 2600,
+        features: [
+          'High Ceilings', 'Excellent Natural Light', 'Artistic Community',
+          'Creative Quarter Location', 'Gallery Access', 'Studio Spaces Nearby',
+          'Artistic Inspiration', 'Cultural Events Access'
+        ],
+        contactInfo: {
+          phone: '+233241234567',
+          whatsapp: '+233241234567',
+          email: 'john.artist@example.com'
+        },
+        status: SUBMISSION_STATUS.PENDING,
+        createdAt: '2024-02-26T11:45:00Z',
+        user: users[0],
+        request: requests[3],
+      }
+    ] : []),
   ];
 
   demoData.submissions = submissions;
@@ -454,8 +949,10 @@ export const createDummySubmissions = (): Submission[] => {
 };
 
 export const createDummyTransactions = (): Transaction[] => {
-  const users = demoData.users;
-  if (users.length === 0) createDummyUsers();
+  let users = demoData.users;
+  if (users.length === 0) {
+    users = createDummyUsers();
+  }
 
   const transactions: Transaction[] = [
     {
@@ -507,8 +1004,10 @@ export const createDummyTransactions = (): Transaction[] => {
 };
 
 export const createDummyWithdrawals = (): WithdrawalRequest[] => {
-  const users = demoData.users;
-  if (users.length === 0) createDummyUsers();
+  let users = demoData.users;
+  if (users.length === 0) {
+    users = createDummyUsers();
+  }
 
   const withdrawals: WithdrawalRequest[] = [
     {

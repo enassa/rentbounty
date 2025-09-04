@@ -88,6 +88,9 @@ export interface Transaction {
     requestId?: string;
     submissionId?: string;
     withdrawalId?: string;
+    transactionRef?: string;
+    paymentProvider?: string;
+    [key: string]: any;
   };
   createdAt: string;
 }
